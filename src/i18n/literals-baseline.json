@@ -98,6 +98,7 @@
 "src/editor/templateVars.ts\tprop:label\tTEMPLATE_VARS\ttoday",
 "src/editor/templateVars.ts\tprop:label\tTEMPLATE_VARS\ttomorrow",
 "src/editor/templateVars.ts\tprop:label\tTEMPLATE_VARS\tyesterday",
+"src/forkReleases.ts\tprop:label\tforkReleasesAction\tFork on GitHub",
 "src/git.ts\ttoast\tinitGit\tCould not load git integration preferences.",
 "src/git.ts\ttoast\tinitRepo\tCouldn't initialize git — {}",
 "src/git.ts\ttoast\tinitRepo\tInitialized a git repo for this graph.",

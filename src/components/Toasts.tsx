@@ -10,6 +10,7 @@ import { registerTransientLayer } from "../transientLayers";
 import { queryAllWindows } from "../windowRealm";
 import { assetNameForBlobUrl } from "../assetCache";
 import { bindingOwner } from "../owned";
+import { ToastSecondaryAction } from "./toastSecondaryAction"; // FORK
 
 // Bottom-right transient notifications.
 export function Toasts(): JSX.Element {
@@ -39,6 +40,7 @@ export function Toasts(): JSX.Element {
                 {render(toUiText(t.action!.label))}
               </button>
             </Show>
+            <ToastSecondaryAction toast={t} />
             <Show when={t.kind === "error"}>
               <button
                 class="toast-action toast-copy"

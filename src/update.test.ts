@@ -582,6 +582,18 @@ describe("update checks", () => {
     );
   });
 
+  it("FORK: the offer's second button opens the fork's releases page; the first stays upstream's", async () => {
+    mockLatest("v0.6.0-beta.1");
+    const { update, pushToastMock, openExternalMock } = await loadUpdate({ platform: "desktop", version: "0.5.3" });
+    await update.checkForUpdate();
+    const options = toastCalls(pushToastMock)[0]?.[2] as
+      { action?: { label: string }; secondaryAction?: { label: string; run: () => void } } | undefined;
+    expect(options?.action?.label).toBe("Download manually");
+    expect(options?.secondaryAction?.label).toBe("Fork on GitHub");
+    options!.secondaryAction!.run();
+    expect(openExternalMock).toHaveBeenCalledExactlyOnceWith("https://github.com/nataloko/tine/releases");
+  });
+
   it("keeps one visible offer when the startup and manual checks find the same update", async () => {
     mockLatest("v0.6.0-beta.1");
     const { update, pushToastMock, dismissToastMock } = await loadUpdate({ platform: "desktop", version: "0.5.3" });

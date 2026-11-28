@@ -75,7 +75,7 @@ constrain the fork are in `src/ogEnforcement.test.ts`, driven by
 - **Literal English.** `src/i18n/literals.test.ts` (`scripts/i18n-literals.mjs`)
   fails on interface English outside the catalog unless its site is listed in
   `src/i18n/literals-baseline.json`. The fork's own strings (`ExtrasTab.tsx`,
-  `git.ts`; 85 sites at v0.9.0) are listed there rather than translated: one
+  `git.ts`, `forkReleases.ts`; 86 sites at v0.9.3) are listed there rather than translated: one
   line per site, inserted in sorted position. Do NOT rebuild the file with
   `node scripts/i18n-literals.mjs --update`: its writer lays out upstream's
   `{"site", "reason"}` entries differently from upstream's committed file, so
@@ -209,6 +209,17 @@ The surfaces:
     the offer toast's action label `msg("update-download-manually")` where
     upstream says `msg("update-install-update")`. `offerUpdate()` still picks
     upstream's plain "is available — you're on" text for an in-place build.
+    That in-place offer (the one the fork's x64 AppImage and NSIS builds show)
+    also carries `secondaryAction: forkReleasesAction()` plus its import: a
+    second button, "Fork on GitHub", that opens the fork's own releases page
+    (`src/forkReleases.ts`, decided 2026-11-28). Upstream's toasts have one
+    action, so the fork adds the optional `secondaryAction` to `Toast` and
+    `pushToast`'s options in `src/toasts.ts` (three lines) and draws it in
+    `src/components/Toasts.tsx` (an import and `<ToastSecondaryAction>` after
+    the action button; the button is fork-only
+    `src/components/toastSecondaryAction.tsx`, tested in
+    `Toasts.secondaryAction.test.tsx`). The other three offers (32-bit Windows,
+    Flatpak, portable) are builds the fork does not ship and stay upstream's.
   - `AboutTab.tsx`: `mode: "manual"` for `about-update-available`, so it reads
     "… choose Download manually in the notification."
   - `update.test.ts`: a header note; two label assertions retargeted to
@@ -219,8 +230,9 @@ The surfaces:
     whole exit-gate block except its App source scan, and since v0.8.1 the GH
     #719 r1 in-place install, GH #405's three macOS install tests, and the
     install action's fresh-check fallback). Skipped rather than deleted so
-    upstream's edits to them keep merging; expect `55 passed | 21 skipped` for
-    `src/update.test.ts` (v0.9.0).
+    upstream's edits to them keep merging. One fork case is added: the offer's
+    second button opens the fork's releases page. Expect `56 passed | 21
+    skipped` for `src/update.test.ts` (v0.9.3).
   - `src/components/Toasts.macUpdate.test.tsx` (new in 0.8, render pass): a
     header note and all three GH #405 macOS install cases skipped, since
     `installUpdateForTest()` never reaches the installer here.

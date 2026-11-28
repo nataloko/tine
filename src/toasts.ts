@@ -34,6 +34,7 @@ export interface Toast {
   count?: number; // identical sticky errors shown so far (rendered "×N" above 1)
   // Optional action button (e.g. "Download"). Runs, then dismisses the toast.
   action?: ToastAction;
+  secondaryAction?: ToastAction; // FORK: a second button (components/toastSecondaryAction.tsx)
   onDismiss?: () => void;
   /** What Copy puts on the clipboard when it must carry more than the bounded
    *  `message` the toast shows (e.g. the full list behind "and N more"). */
@@ -53,7 +54,7 @@ export function toUiText(text: ToastText): UiText {
 export function pushToast(
   content: ToastText,
   kind: Toast["kind"] = "info",
-  opts: { sticky?: boolean; action?: ToastAction; onDismiss?: () => void; copyText?: string } = {}
+  opts: { sticky?: boolean; action?: ToastAction; secondaryAction?: ToastAction; onDismiss?: () => void; copyText?: string } = {}
 ): number {
   const text = toUiText(content);
   const message = renderEnglish(text);
@@ -69,7 +70,7 @@ export function pushToast(
   }
   const id = ++toastSeq;
   const sticky = kind === "error" || opts.sticky;
-  setToasts([...toasts(), { id, text, message, key, kind, sticky, action: opts.action, onDismiss: opts.onDismiss, copyText: opts.copyText }]);
+  setToasts([...toasts(), { id, text, message, key, kind, sticky, action: opts.action, secondaryAction: opts.secondaryAction, onDismiss: opts.onDismiss, copyText: opts.copyText }]);
   if (kind === "error") errorToastRecorder?.(message);
   if (!sticky) setTimeout(() => dismissToast(id), 3200);
   return id;

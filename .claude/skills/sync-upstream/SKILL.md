@@ -38,6 +38,7 @@ when there's something to decide.
   - **Fork-only** — upstream has never seen these, so they can never conflict:
     `src/bulletThreading.ts`, `src/git.ts`(+test), `src/gitBackend.ts`, `src/gitSaves.ts`,
     `src/components/ExtrasTab.tsx`, `src/components/block/*`, `src/styles/mine.css`,
+    `src/forkReleases.ts`, `src/components/toastSecondaryAction.tsx`(+test),
     `src-tauri/src/git.rs`, `src-tauri/nsis/installer.nsi`.
 
 ## Policy

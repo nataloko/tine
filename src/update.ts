@@ -41,6 +41,7 @@ import { pushToast, dismissToast } from "./toasts";
 import { openSettings } from "./ui";
 import { checkForUpdatesAutomatically, initUpdateSettings } from "./updateSettings";
 import { reportUiFailure } from "./uiFailure";
+import { forkReleasesAction } from "./forkReleases"; // FORK
 
 function isMacDesktop(): boolean {
   return browserPlatform(typeof navigator !== "undefined" ? navigator.userAgent : "").macDesktop;
@@ -484,6 +485,7 @@ export async function offerUpdate(version: string, current: string, live: () => 
       // opens upstream's releases page and never installs anything. Upstream
       // labels it "Install update"; here that would be a lie.
       action: { label: msg("update-download-manually"), run: () => void applyUpdateOrOpen(version) },
+      secondaryAction: forkReleasesAction(), // FORK: the fork's own builds
     },
   );
   return { manual };
