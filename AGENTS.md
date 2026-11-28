@@ -359,7 +359,7 @@ The last line is upstream's "App crate tests" `ci.yml` step, new in 0.8 (it
 runs after `npm run build`, which it needs). It is the only gate that compiles
 and tests the fork's `git.rs` and its `command_surface.rs` rows.
 
-At v0.9.1 `npm test` is the PDF decoder build (`build-pdfjs-openjpeg.mjs --full-build`), `check:branch-names`, `test:compare`,
+At v0.9.2 `npm test` is the PDF decoder build (`build-pdfjs-openjpeg.mjs --full-build`), `check:branch-names`, `test:compare`,
 the two Vitest passes, `test:e2e-harness` and `test:github`; run them as above. This host has **4 cores**, and Vitest's default worker count
 starves the timing-sensitive suites, so `--maxWorkers=2 --testTimeout=30000` is
 the real signal; a failure that survives it is a real failure. A single guard
@@ -370,7 +370,9 @@ file run on its own still needs `--testTimeout=30000`: 0.7's whole-repo scans
 exactly Emscripten 4.0.20 and caches the result in `target/pdfjs-openjpeg` with a
 receipt hash, so later runs need no SDK until the decoder's inputs change.
 The build script itself is one of those inputs, so any upstream edit to
-`scripts/build-pdfjs-openjpeg.mjs` needs the SDK run below (seen at v0.9.1).
+`scripts/build-pdfjs-openjpeg.mjs` needs the SDK run below (seen at v0.9.1 and v0.9.2).
+Until then `npm run build` and `src/pdfjsAssets.test.ts` fail with "requires
+Emscripten 4.0.20"; run the other gates meanwhile.
 nixpkgs ships a different Emscripten, so the SDK is emsdk's, installed in
 `../.toolchain/emsdk` (`./emsdk install 4.0.20 && ./emsdk activate 4.0.20`; the
 mount gets wiped, see below). Its prebuilt binaries run on NixOS only under
@@ -435,15 +437,19 @@ tracked files, this one included.
   in `git.rs` fails it until the row's `mutations` count matches. On a sync
   conflict take upstream's file and re-append the fork's row.
 
-At v0.9.1 the frontend reported `4588 passed | 24 skipped` (unit pass, ~8 min) and
-`5111 passed | 6 skipped` (render pass, ~25 min), the Rust core gate `3200 passed,
-1 failed, 31 ignored` in ~38 min (the one red is `i22_macro_fanout` below; the
-checkpoint digest passes under `TMPDIR=/tmp`; the I-1 census passes with the
-fork's ledger row), and the app crate tests `959 passed, 0 failed, 10 ignored`
-(~16 min with their compile; at v0.9.0 one load timeout, below, was red). The
+At v0.9.2, on a host kept busy by outside work, the frontend reported `4602 passed
+| 2 failed | 24 skipped` (unit pass, ~12 min; the reds are L10-01 below and
+`pdfjsAssets`, run before the SDK build) and `5189
+passed | 1 failed | 6 skipped` (render pass, ~37 min; GH #745 below), the Rust core
+gate `3200 passed, 1 failed, 31 ignored` (the one red is `i22_macro_fanout`
+below; the checkpoint digest passes under `TMPDIR=/tmp`; the I-1 census passes
+with the fork's ledger row), and the app crate tests `959 passed, 1 failed, 10
+ignored` in each of two runs, a different load red below each time. At v0.9.1,
+on an idle host: `4588 passed | 24 skipped`, `5111 passed | 6 skipped`, the same
+core result, and the app crate with no red. The
 fork's `crates/`, `Cargo.toml` and `Cargo.lock` delta against
 upstream is one appended row in `crates/tine-store/tests/write_sites.toml`
-(`git diff --stat v0.9.1 mine -- crates Cargo.toml Cargo.lock`), so no core
+(`git diff --stat v0.9.2 mine -- crates Cargo.toml Cargo.lock`), so no core
 test result other than the I-1 census can be a fork regression; re-run that
 diff before investigating one. The known reds are this host:
 
@@ -457,10 +463,17 @@ diff before investigating one. The known reds are this host:
   A speed bound on a weak CPU; expect it to stay red.
 - Load timeouts in a full run, each passing alone (seen at v0.9.0): the app
   crate's `owner::owner_tests::a_write_request_larger_than_one_mebibyte_is_answered`
-  ("no answer from the page host in time"; 15s alone), Vitest's
+  ("no answer from the page host in time"; 15s alone), the app crate's
+  `commands::discovery::inventory_adapter_tests::one_unreadable_name_is_listed_and_never_blocks_the_graph`
+  (seen at v0.9.2: `unreadable.len()` 0, not 1; a file read within `RACY_WINDOW`
+  of its write, `crates/tine-store/src/watch/stamp.rs`, counts as still changing
+  and is not listed yet; 10/10 alone), Vitest's
   `src/memoryLifecycle.test.ts` L10-01 (23s alone against the 30s limit) and
   `src/components/Page.windowing.test.tsx` GH #745. Re-run the one test or file
-  alone with the CPU idle before investigating.
+  alone with the CPU idle before investigating. The container sees only its own
+  processes, so check `top`'s `%Cpu` line, not the process list: at the v0.9.2
+  sync other work outside it kept the CPU 60-70% busy, and L10-01 then failed
+  alone too (~36s), as did the pre-merge v0.9.1 tree under the same load.
 
 The 0.6 line's nextest contract script, its cargo-nextest 0.9.143 pin and its
 triaged timing reds (`the_registry_build_is_measured_and_bounded`,
