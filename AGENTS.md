@@ -449,6 +449,10 @@ tracked files, this one included.
   in `git.rs` fails it until the row's `mutations` count matches. On a sync
   conflict take upstream's file and re-append the fork's row.
 
+At v0.9.3, with outside load near 30-40%: `4608 passed | 24 skipped` (unit pass,
+~8 min), `5230 passed | 6 skipped` (render pass, ~25 min), the same core result
+(`i22_macro_fanout` red), and the app crate `959 passed, 1 failed, 10 ignored`
+(the owner 1 MiB load timeout below; 15s alone).
 At v0.9.2, on a host kept busy by outside work, the frontend reported `4602 passed
 | 2 failed | 24 skipped` (unit pass, ~12 min; the reds are L10-01 below and
 `pdfjsAssets`, run before the SDK build) and `5189
@@ -461,7 +465,7 @@ on an idle host: `4588 passed | 24 skipped`, `5111 passed | 6 skipped`, the same
 core result, and the app crate with no red. The
 fork's `crates/`, `Cargo.toml` and `Cargo.lock` delta against
 upstream is one appended row in `crates/tine-store/tests/write_sites.toml`
-(`git diff --stat v0.9.2 mine -- crates Cargo.toml Cargo.lock`), so no core
+(`git diff --stat v0.9.3 mine -- crates Cargo.toml Cargo.lock`), so no core
 test result other than the I-1 census can be a fork regression; re-run that
 diff before investigating one. The known reds are this host:
 
